@@ -3,6 +3,7 @@
   "version": "2.0.3",
   "description": "Library to validate, parse, generate, and format Malaysian identity card (MyKad) numbers",
   "main": "./dist/index.js",
+  "types": "./index.d.ts",
   "scripts": {
     "test": "npm run build && mocha",
     "build": "npx babel src --presets @babel/preset-env --out-dir dist",
