@@ -16,6 +16,10 @@ npm install mykad
 ## Importing
 
 ```javascript
+// ESM / TypeScript
+import mykad, { isValid, parse, format, unformat, generateRandom } from 'mykad';
+
+// CommonJS
 const mykad = require('mykad');
 ```
 
@@ -95,8 +99,8 @@ Parsed data is as the following:
 
 ```javascript
 {
-    birthDate: new Date(1989, 6, 24),
-    birthPlace: { region: 'SOUTHEAST_ASIA', country: 'MY', state: 'JHR' },
+    birthDate: '1989-07-24',
+    birthPlace: { region: 'SOUTHEAST_ASIA', countries: ['MY'], state: 'JHR' },
     gender: 'female'
 }
 ```
@@ -132,7 +136,7 @@ Known regions data contains the list of the countries as documented in the offic
 ```javascript
 {
     region: 'NORTH_AMERICA',
-    country: 'CA|GL|AN|PM|US',
+    countries: ['CA', 'GL', 'AN', 'PM', 'US'],
     state: null
 }
 ```
@@ -155,6 +159,13 @@ if (mykad.isValid(icNum)) {
     mykad.parse(icNum);
 }
 ```
+
+## Migrating from v2 to v3
+
+- `birthDate` is now an ISO 8601 calendar date string (`'YYYY-MM-DD'`) instead of a local-timezone `Date` object.
+- `birthPlace.country` (string / pipe-delimited string) is now `birthPlace.countries` (`string[]`).
+- Half-dashed inputs (e.g. `'910401-052331'` or `'91040105-2331'`) are now rejected — use either `'XXXXXX-XX-XXXX'` or `'XXXXXXXXXXXX'`.
+- Minimum Node.js version is now 18.
 
 ## Issues
 For any issues or suggestions for the library, you can make them on the GitHub repository.
