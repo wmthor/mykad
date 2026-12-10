@@ -53,7 +53,7 @@ describe('MyKad', () => {
 
     it('should return false for MyKad with invalid place of births', () => {
       const invalidBirthPlaceCodes = [
-        '00', '17', '18', '19', '20', '69', '70', 
+        '00', '17', '18', '19', '20', '39', '69', '70', 
         '73', '80', '81', '94', '95', '96', '97',
       ];
 
@@ -137,11 +137,31 @@ describe('MyKad', () => {
           gender: 'male',
         },
       }
-      Object.keys(numDataPairs).find(key => {
-        mykad.parse(key, (_, data) => {
-          expect(data).to.deep.equal(numDataPairs[key]);
-        });
+      Object.keys(numDataPairs).forEach(key => {
+        const data = mykad.parse(key);
+        expect(data).to.deep.equal(numDataPairs[key]);
       });
+    });
+
+    it('should parse a baby born today as current year, not 100 years ago', () => {
+      const today = new Date();
+      const yy = String(today.getFullYear()).slice(-2);
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const parsed = mykad.parse(`${yy}${mm}${dd}011234`);
+      expect(parsed.birthDate.getFullYear()).to.equal(today.getFullYear());
+    });
+
+    it('should throw error for invalid birth date', () => {
+      expect(() => mykad.parse('990231011234')).to.throw(Error);
+      expect(() => mykad.parse('991301011234')).to.throw(Error);
+    });
+
+    it('should not have trailing pipe or duplicate country in code 88', () => {
+      const parsed = mykad.parse('900101881234');
+      const countries = parsed.birthPlace.country.split('|');
+      expect(countries).to.not.include('');
+      expect(new Set(countries).size).to.equal(countries.length);
     });
 
     it('should return correct data object for valid formatted MyKad number', () => {
@@ -155,39 +175,20 @@ describe('MyKad', () => {
     });
 
     it('should throw error for MyKad number with wrong format', () => {
-      const icNum = '1910401052331';
-      try {
-        mykad.parse(icNum);
-      } catch (error) {
-        expect(error).to.be.an('error');
-      }
+      expect(() => mykad.parse('1910401052331')).to.throw(Error);
     });
 
-    it('should throw error for invalid input', done => {
-      const icNum = 'lololz';
-
-      try {
-        mykad.parse(icNum);
-        done(new Error('Expected method to throw an error.'));
-      } catch (error) {
-        expect(error).to.be.an('error');
-        done();
-      }
+    it('should throw error for invalid input', () => {
+      expect(() => mykad.parse('lololz')).to.throw(Error);
     });
-    it('should throw error for invalid birth place codes', done => {
-      const invalidBirthPlaceCodes = ['17', '18', '19', '20', '69', '70', '73', '80', '81', '94', '95', '96', '97'];
+
+    it('should throw error for invalid birth place codes', () => {
+      const invalidBirthPlaceCodes = ['00', '17', '18', '19', '20', '39', '69', '70', '73', '80', '81', '94', '95', '96', '97'];
 
       invalidBirthPlaceCodes.forEach(code => {
         const icNum = `460911-${code}-1389`;
-        try {
-          mykad.parse(icNum);
-          done(new Error(`Expected method to throw an error for code ${code}.`));
-        } catch (error) {
-          expect(error).to.be.an('error');
-        }
+        expect(() => mykad.parse(icNum)).to.throw(Error);
       });
-
-      done();
     });
   });
 
@@ -203,11 +204,7 @@ describe('MyKad', () => {
     });
 
     it('should throw error for invalid MyKad number', () => {
-      try {
-        mykad.format('67a642019435');
-      } catch (error) {
-        expect(error).to.be.an('error');
-      }
+      expect(() => mykad.format('67a642019435')).to.throw(Error);
     });
   });
 
@@ -223,12 +220,7 @@ describe('MyKad', () => {
     });
 
     it('should throw error for invalid MyKad number', () => {
-      try {
-        const unformatted = mykad.unformat('95303132094287');
-        expect(unformatted).to.be.equal('450312094387');
-      } catch(error) {
-        expect(error).to.be.an('error');
-      }
+      expect(() => mykad.unformat('95303132094287')).to.throw(Error);
     });
   });
 

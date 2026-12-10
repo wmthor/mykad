@@ -1,13 +1,31 @@
 {
   "name": "mykad",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "description": "Library to validate, parse, generate, and format Malaysian identity card (MyKad) numbers",
   "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "test": "npm run build && mocha",
-    "build": "npx babel src --presets @babel/preset-env --out-dir dist",
-    "prepublish": "npm run build",
-    "bundle": "npm run build && node ./node_modules/browserify/bin/cmd.js dist/index.js --standalone mykad -o browser/mykad.js && node ./node_modules/uglify-js/bin/uglifyjs --output browser/mykad.min.js --compress --mangle -- browser/mykad.js"
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "bundle": "tsup src/index.ts --format iife --global-name mykad --minify --out-dir browser",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && npm run typecheck && mocha",
+    "prepublishOnly": "npm test"
   },
   "repository": {
     "type": "git",
@@ -26,11 +44,9 @@
   },
   "homepage": "https://github.com/wmthor/mykad#readme",
   "devDependencies": {
-    "@babel/cli": "^7.28.6",
-    "@babel/preset-env": "^7.29.2",
-    "browserify": "^17.0.1",
-    "chai": "^6.2.2",
-    "mocha": "^11.7.5",
-    "uglify-js": "^3.19.3"
+    "chai": "^6.3.0",
+    "mocha": "^11.8.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.0"
   }
 }
