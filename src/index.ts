@@ -7,62 +7,87 @@ export { generateRandom };
 export type Gender = 'male' | 'female';
 
 export interface ParsedMyKad {
-  birthDate: Date;
+  /** ISO 8601 calendar date string (`YYYY-MM-DD`). */
+  birthDate: string;
   birthPlace: birthplace.BirthPlace;
   gender: Gender;
 }
 
 // Check if month/day is on or before max's month/day, disregarding year.
-function monthDayIsOnOrBefore(date: Date, max: Date): boolean {
-  const monthDiff = date.getMonth() - max.getMonth();
-  if (monthDiff !== 0) return monthDiff < 0;
-  return date.getDate() <= max.getDate();
+function monthDayIsOnOrBefore(month: number, day: number, max: Date): boolean {
+  const maxMonth = max.getMonth() + 1;
+  if (month !== maxMonth) return month < maxMonth;
+  return day <= max.getDate();
 }
 
-function codeToDate(yearStr: string, monthStr: string, dayStr: string): Date | null {
+function codeToDate(yearStr: string, monthStr: string, dayStr: string): string | null {
   const today = new Date();
   const month = Number(monthStr);
   const day = Number(dayStr);
 
-  // Prevents the date from being set to 29th February 1900.
-  // Special case as 29th February 2000 is a valid date.
-  const year =
-    yearStr === '00'
-      ? Number(String(today.getFullYear()).slice(0, 2) + '00')
-      : Number(yearStr);
-
-  const birthDate = new Date(year, month - 1, day);
-  const age = today.getFullYear() - birthDate.getFullYear();
-
-  // Works for now. Update this in year 2099.
-  // For same year, checks if date has passed (or is today).
-  if (age > 100 || (age === 100 && monthDayIsOnOrBefore(birthDate, today))) {
-    birthDate.setFullYear(birthDate.getFullYear() + 100);
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
   }
 
-  // Check valid date.
-  return birthDate.getDate() === day && birthDate.getMonth() === month - 1
-    ? birthDate
-    : null;
+  const currentYear = today.getFullYear();
+  const currentCentury = Math.floor(currentYear / 100) * 100;
+  const twoDigitYear = Number(yearStr);
+
+  let fullYear = currentCentury - 100 + twoDigitYear;
+  const age = currentYear - fullYear;
+
+  // Assumes holder is under 100 years old.
+  if (age > 100 || (age === 100 && monthDayIsOnOrBefore(month, day, today))) {
+    fullYear += 100;
+  }
+
+  // Validate actual calendar date (e.g. rejects Feb 29 on non-leap years, Apr 31, etc.)
+  const check = new Date(Date.UTC(fullYear, month - 1, day));
+  if (
+    check.getUTCFullYear() !== fullYear ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return `${String(fullYear).padStart(4, '0')}-${monthStr}-${dayStr}`;
 }
 
 function codeToGender(code: string): Gender {
   return Number(code) % 2 === 0 ? 'female' : 'male';
 }
 
-function extractParts(icNum: unknown): RegExpMatchArray {
+interface ExtractedParts {
+  year: string;
+  month: string;
+  day: string;
+  birthPlace: string;
+  special: string;
+  gender: string;
+}
+
+function extractParts(icNum: unknown): ExtractedParts {
   if (typeof icNum !== 'string') {
     throw new Error('Invalid MyKad number format');
   }
 
-  const regex = /^(\d{2})(\d{2})(\d{2})-?(\d{2})-?(\d{3})(\d{1})$/;
-  const parts = icNum.match(regex);
+  // Strictly requires either both dashes (XXXXXX-XX-XXXX) or no dashes (XXXXXXXXXXXX).
+  const regex = /^(\d{2})(\d{2})(\d{2})(-?)(\d{2})\4(\d{3})(\d{1})$/;
+  const match = icNum.match(regex);
 
-  if (!parts) {
+  if (!match) {
     throw new Error('Invalid MyKad number format');
   }
 
-  return parts;
+  return {
+    year: match[1],
+    month: match[2],
+    day: match[3],
+    birthPlace: match[5],
+    special: match[6],
+    gender: match[7],
+  };
 }
 
 /**
@@ -73,7 +98,7 @@ function extractParts(icNum: unknown): RegExpMatchArray {
  * and non-string values.
  */
 export function isValid(icNum: unknown): boolean {
-  let parts: RegExpMatchArray;
+  let parts: ExtractedParts;
 
   try {
     parts = extractParts(icNum);
@@ -81,18 +106,18 @@ export function isValid(icNum: unknown): boolean {
     return false;
   }
 
-  const birthDate = codeToDate(parts[1], parts[2], parts[3]);
-  return birthDate !== null && birthplace.isValid(parts[4]);
+  const birthDate = codeToDate(parts.year, parts.month, parts.day);
+  return birthDate !== null && birthplace.isValid(parts.birthPlace);
 }
 
 /**
- * Parses a MyKad number and extracts birth date, birth place, and gender.
+ * Parses a MyKad number and extracts birth date (`YYYY-MM-DD`), birth place, and gender.
  *
  * @throws {Error} If the MyKad number format, birth date, or birth place code is invalid.
  */
 export function parse(icNum: string): ParsedMyKad {
   const parts = extractParts(icNum);
-  const birthDate = codeToDate(parts[1], parts[2], parts[3]);
+  const birthDate = codeToDate(parts.year, parts.month, parts.day);
 
   if (birthDate === null) {
     throw new Error('Invalid birth date');
@@ -100,8 +125,8 @@ export function parse(icNum: string): ParsedMyKad {
 
   return {
     birthDate,
-    birthPlace: birthplace.parse(parts[4]),
-    gender: codeToGender(parts[6]),
+    birthPlace: birthplace.parse(parts.birthPlace),
+    gender: codeToGender(parts.gender),
   };
 }
 
@@ -112,7 +137,7 @@ export function parse(icNum: string): ParsedMyKad {
  */
 export function format(icNum: string): string {
   const parts = extractParts(icNum);
-  return `${parts[1]}${parts[2]}${parts[3]}-${parts[4]}-${parts[5]}${parts[6]}`;
+  return `${parts.year}${parts.month}${parts.day}-${parts.birthPlace}-${parts.special}${parts.gender}`;
 }
 
 /**
@@ -121,8 +146,8 @@ export function format(icNum: string): string {
  * @throws {Error} If the MyKad number format is invalid.
  */
 export function unformat(icNum: string): string {
-  const formatted = format(icNum);
-  return formatted.replace(/-/g, '');
+  const parts = extractParts(icNum);
+  return `${parts.year}${parts.month}${parts.day}${parts.birthPlace}${parts.special}${parts.gender}`;
 }
 
 const mykad = {

@@ -34,7 +34,7 @@ export type MalaysianState =
 
 export interface BirthPlace {
   region: Region | null;
-  country: string;
+  countries: string[];
   state: MalaysianState | null;
 }
 
@@ -79,83 +79,104 @@ for (const [state, codes] of Object.entries(stateCodePairs) as [MalaysianState, 
   }
 }
 
-const countryCodePairs: Record<string, { country: string; region: Region | null }> = {
-  '60': { country: 'BN', region: REGION_SOUTHEAST_ASIA },
-  '61': { country: 'ID', region: REGION_SOUTHEAST_ASIA },
-  '62': { country: 'KH', region: REGION_SOUTHEAST_ASIA },
-  '63': { country: 'LA', region: REGION_SOUTHEAST_ASIA },
-  '64': { country: 'MM', region: REGION_SOUTHEAST_ASIA },
-  '65': { country: 'PH', region: REGION_SOUTHEAST_ASIA },
-  '66': { country: 'SG', region: REGION_SOUTHEAST_ASIA },
-  '67': { country: 'TH', region: REGION_SOUTHEAST_ASIA },
-  '68': { country: 'VN', region: REGION_SOUTHEAST_ASIA },
+const countryCodePairs: Record<string, { countries: readonly string[]; region: Region | null }> = {
+  '60': { countries: ['BN'], region: REGION_SOUTHEAST_ASIA },
+  '61': { countries: ['ID'], region: REGION_SOUTHEAST_ASIA },
+  '62': { countries: ['KH'], region: REGION_SOUTHEAST_ASIA },
+  '63': { countries: ['LA'], region: REGION_SOUTHEAST_ASIA },
+  '64': { countries: ['MM'], region: REGION_SOUTHEAST_ASIA },
+  '65': { countries: ['PH'], region: REGION_SOUTHEAST_ASIA },
+  '66': { countries: ['SG'], region: REGION_SOUTHEAST_ASIA },
+  '67': { countries: ['TH'], region: REGION_SOUTHEAST_ASIA },
+  '68': { countries: ['VN'], region: REGION_SOUTHEAST_ASIA },
 
-  '71': { country: 'FOREIGN_UNKNOWN', region: null },
-  '72': { country: 'FOREIGN_UNKNOWN', region: null },
+  '71': { countries: ['FOREIGN_UNKNOWN'], region: null },
+  '72': { countries: ['FOREIGN_UNKNOWN'], region: null },
 
-  '74': { country: 'CN', region: REGION_EAST_ASIA },
-  '75': { country: 'IN', region: REGION_SOUTH_ASIA },
-  '76': { country: 'PK', region: REGION_SOUTH_ASIA },
-  '77': { country: 'SA', region: REGION_MIDDLE_EAST },
-  '78': { country: 'LK', region: REGION_SOUTH_ASIA },
-  '79': { country: 'BD', region: REGION_SOUTH_ASIA },
+  '74': { countries: ['CN'], region: REGION_EAST_ASIA },
+  '75': { countries: ['IN'], region: REGION_SOUTH_ASIA },
+  '76': { countries: ['PK'], region: REGION_SOUTH_ASIA },
+  '77': { countries: ['SA'], region: REGION_MIDDLE_EAST },
+  '78': { countries: ['LK'], region: REGION_SOUTH_ASIA },
+  '79': { countries: ['BD'], region: REGION_SOUTH_ASIA },
 
   '83': {
-    country: 'AS|AU|CX|CC|CK|FJ|PF|GU|HM|MH|FM|NC|NZ|NU|NF|PG|TL|TK|UM|WF',
+    countries: [
+      'AS', 'AU', 'CX', 'CC', 'CK', 'FJ', 'PF', 'GU', 'HM', 'MH',
+      'FM', 'NC', 'NZ', 'NU', 'NF', 'PG', 'TL', 'TK', 'UM', 'WF',
+    ],
     region: REGION_OCEANIA,
   },
   '84': {
-    country: 'AI|AR|AW|BO|BR|CL|CO|EC|GF|GP|GY|PY|PE|GS|ST|UY|VE',
+    countries: [
+      'AI', 'AR', 'AW', 'BO', 'BR', 'CL', 'CO', 'EC', 'GF', 'GP',
+      'GY', 'PY', 'PE', 'GS', 'ST', 'UY', 'VE',
+    ],
     region: REGION_SOUTH_AMERICA,
   },
   '85': {
-    country:
-      'DZ|AO|BW|BI|CM|CF|CG|CD|DG|EG|ER|ET|GA|GM|GN|KE|LR|MW|ML|MR|YT|' +
-      'MA|MZ|NA|NE|NG|RW|RE|SN|SL|SO|SD|SZ|TZ|TG|TO|TN|UG|ME|ZR|ZM|ZW',
+    countries: [
+      'DZ', 'AO', 'BW', 'BI', 'CM', 'CF', 'CG', 'CD', 'DG', 'EG',
+      'ER', 'ET', 'GA', 'GM', 'GN', 'KE', 'LR', 'MW', 'ML', 'MR',
+      'YT', 'MA', 'MZ', 'NA', 'NE', 'NG', 'RW', 'RE', 'SN', 'SL',
+      'SO', 'SD', 'SZ', 'TZ', 'TG', 'TO', 'TN', 'UG', 'ME', 'ZR',
+      'ZM', 'ZW',
+    ],
     region: REGION_AFRICA,
   },
   '86': {
-    country:
-      'AM|AT|BE|CY|DK|FO|FR|FI|DE|DD|GR|VA|IT|LU|' +
-      'MK|MT|MC|NL|NO|PT|MD|SK|SI|ES|SE|CH|GG|JE|IM',
+    countries: [
+      'AM', 'AT', 'BE', 'CY', 'DK', 'FO', 'FR', 'FI', 'DE', 'DD',
+      'GR', 'VA', 'IT', 'LU', 'MK', 'MT', 'MC', 'NL', 'NO', 'PT',
+      'MD', 'SK', 'SI', 'ES', 'SE', 'CH', 'GG', 'JE', 'IM',
+    ],
     region: REGION_EUROPE,
   },
   '87': {
-    country: 'GB|IE',
+    countries: ['GB', 'IE'],
     region: REGION_BRITISH_ISLES,
   },
   '88': {
-    country: 'BH|IR|IQ|PS|JO|KW|OM|QA|YE|SY|TR|YD',
+    countries: ['BH', 'IR', 'IQ', 'PS', 'JO', 'KW', 'OM', 'QA', 'YE', 'SY', 'TR', 'YD'],
     region: REGION_MIDDLE_EAST,
   },
   '89': {
-    country: 'JP|KP|KR|TW',
+    countries: ['JP', 'KP', 'KR', 'TW'],
     region: REGION_EAST_ASIA,
   },
   '90': {
-    country:
-      'BS|BB|BZ|CR|CU|DM|DO|SV|GD|GT|HT|HN|' +
-      'JM|MQ|MX|NI|PA|PR|KN|LC|VC|TT|TC|VI',
+    countries: [
+      'BS', 'BB', 'BZ', 'CR', 'CU', 'DM', 'DO', 'SV', 'GD', 'GT',
+      'HT', 'HN', 'JM', 'MQ', 'MX', 'NI', 'PA', 'PR', 'KN', 'LC',
+      'VC', 'TT', 'TC', 'VI',
+    ],
     region: REGION_MIDDLE_AMERICA,
   },
   '91': {
-    country: 'CA|GL|AN|PM|US',
+    countries: ['CA', 'GL', 'AN', 'PM', 'US'],
     region: REGION_NORTH_AMERICA,
   },
   '92': {
-    country: 'AL|BY|BA|BG|HR|CZ|CS|EE|GE|HU|LV|LT|ME|PL|XK|RO|RU|RS|UA',
+    countries: [
+      'AL', 'BY', 'BA', 'BG', 'HR', 'CZ', 'CS', 'EE', 'GE', 'HU',
+      'LV', 'LT', 'ME', 'PL', 'XK', 'RO', 'RU', 'RS', 'UA',
+    ],
     region: REGION_SOVIET_REPUBLIC,
   },
   '93': {
-    country:
-      'AF|AD|AQ|AG|AZ|BJ|BM|BT|IO|BF|CV|KY|KM|DY|GQ|TF|GI|GW|HK|' +
-      'IS|CI|KZ|KI|KG|LS|LY|LI|MO|MG|MV|MU|MN|MS|NR|NP|MP|PW|PS|' +
-      'PN|SH|LC|VC|WS|SM|ST|SC|SB|SJ|TJ|TM|TV|HV|UZ|VU|VA|VG|YU',
+    countries: [
+      'AF', 'AD', 'AQ', 'AG', 'AZ', 'BJ', 'BM', 'BT', 'IO', 'BF',
+      'CV', 'KY', 'KM', 'DY', 'GQ', 'TF', 'GI', 'GW', 'HK', 'IS',
+      'CI', 'KZ', 'KI', 'KG', 'LS', 'LY', 'LI', 'MO', 'MG', 'MV',
+      'MU', 'MN', 'MS', 'NR', 'NP', 'MP', 'PW', 'PS', 'PN', 'SH',
+      'LC', 'VC', 'WS', 'SM', 'ST', 'SC', 'SB', 'SJ', 'TJ', 'TM',
+      'TV', 'HV', 'UZ', 'VU', 'VA', 'VG', 'YU',
+    ],
     region: REGION_MISCELLANEOUS,
   },
 
-  '98': { country: 'STATELESS', region: null },
-  '99': { country: 'UNSPECIFIED', region: null },
+  '98': { countries: ['STATELESS'], region: null },
+  '99': { countries: ['UNSPECIFIED'], region: null },
 };
 
 function isMalaysia(code: string): boolean {
@@ -169,15 +190,17 @@ function isForeign(code: string): boolean {
 function parseMalaysia(code: string): BirthPlace {
   return {
     region: REGION_SOUTHEAST_ASIA,
-    country: 'MY',
+    countries: ['MY'],
     state: codeToStateMap.get(code)!,
   };
 }
 
 function parseForeign(code: string): BirthPlace {
+  const entry = countryCodePairs[code];
   return {
+    region: entry.region,
+    countries: [...entry.countries],
     state: null,
-    ...countryCodePairs[code],
   };
 }
 
